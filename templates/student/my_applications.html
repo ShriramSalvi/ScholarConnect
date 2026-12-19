@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-8 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Application Tracking Pipeline</h1>
+        <p class="text-xs text-slate-600 mt-1">Real-time status tracking for your submitted scholarship applications (as per Fig. 3.1 Architecture).</p>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    {% if applications %}
+        <div class="space-y-6">
+            {% for app in applications %}
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <!-- Top header info -->
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 text-xs font-black rounded-lg">{{ app.app_code }}</span>
+                                <span class="text-xs text-slate-400">Applied: {{ app.applied_at }}</span>
+                            </div>
+                            <h3 class="text-lg font-black text-slate-900 mt-1">{{ app.title }}</h3>
+                            <p class="text-xs font-semibold text-slate-500">{{ app.provider }} • Award Value: <strong class="text-emerald-600">{{ app.award_amount }}</strong></p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            {% if app.status == 'DISBURSED' %}
+                                <a href="{{ url_for('student.view_receipt', app_code=app.app_code) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    Official Award Receipt
+                                </a>
+                            {% endif %}
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold {% if app.status == 'DISBURSED' %}bg-teal-100 text-teal-800{% elif app.status == 'APPROVED' %}bg-emerald-100 text-emerald-800{% elif app.status == 'UNDER_VERIFICATION' %}bg-blue-100 text-blue-800{% elif app.status == 'REJECTED' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                Status: {{ app.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Figure 3.1 Visual Pipeline (5 Steps) -->
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-4">Stage Progress (Fig 3.1 Flow):</span>
+                        <div class="flex flex-col sm:flex-row justify-between items-center relative gap-4 sm:gap-0">
+                            
+                            <!-- Step 1: Submitted -->
+                            <div class="pipeline-step completed">
+                                <div class="pipeline-icon">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Submitted</span>
+                                <span class="text-[10px] text-slate-500">Application Lodged</span>
+                            </div>
+
+                            <!-- Step 2: Under Verification -->
+                            <div class="pipeline-step {% if app.status in ['UNDER_VERIFICATION', 'APPROVED', 'DISBURSED'] %}completed{% elif app.status == 'SUBMITTED' %}active{% else %}rejected{% endif %}">
+                                <div class="pipeline-icon">
+                                    {% if app.status in ['UNDER_VERIFICATION', 'APPROVED', 'DISBURSED'] %}
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    {% else %}
+                                        2
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Verification</span>
+                                <span class="text-[10px] text-slate-500">Document Check</span>
+                            </div>
+
+                            <!-- Step 3: Approved -->
+                            <div class="pipeline-step {% if app.status in ['APPROVED', 'DISBURSED'] %}completed{% elif app.status == 'UNDER_VERIFICATION' %}active{% elif app.status == 'REJECTED' %}rejected{% else %}{% endif %}">
+                                <div class="pipeline-icon">
+                                    {% if app.status in ['APPROVED', 'DISBURSED'] %}
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    {% elif app.status == 'REJECTED' %}
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    {% else %}
+                                        3
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Approval</span>
+                                <span class="text-[10px] text-slate-500">Eligibility Validated</span>
+                            </div>
+
+                            <!-- Step 4: Fund Disbursement -->
+                            <div class="pipeline-step {% if app.status == 'DISBURSED' %}completed{% elif app.status == 'APPROVED' %}active{% else %}{% endif %}">
+                                <div class="pipeline-icon">
+                                    {% if app.status == 'DISBURSED' %}
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    {% else %}
+                                        4
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Fund Release</span>
+                                <span class="text-[10px] text-slate-500">DBT Bank Transfer</span>
+                            </div>
+
+                            <!-- Step 5: Credited to Account -->
+                            <div class="pipeline-step {% if app.status == 'DISBURSED' %}completed{% else %}{% endif %}">
+                                <div class="pipeline-icon">
+                                    {% if app.status == 'DISBURSED' %}
+                                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                                    {% else %}
+                                        5
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Credited</span>
+                                <span class="text-[10px] text-slate-500">Funds Received</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviewer Remarks / Transaction Details Box -->
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1.5">
+                        <div class="flex items-center gap-2 font-bold text-slate-800">
+                            <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+                            Verification & Disbursement Updates:
+                        </div>
+                        <p class="text-slate-600 italic pl-6">{{ app.reviewer_remarks or 'Your application is currently queued for automated eligibility analysis and administrative verification.' }}</p>
+                        {% if app.utr_no %}
+                            <div class="mt-2 pt-2 border-t border-slate-200 pl-6 flex flex-wrap gap-4 text-emerald-800 font-semibold">
+                                <span>DBT Transaction Ref: <strong class="font-mono">{{ app.utr_no }}</strong></span>
+                                <span>Disbursed Amount: <strong>₹{{ "{:,.2f}".format(app.disbursed_amount) }}</strong></span>
+                                <span>Disbursed Date: <strong>{{ app.disbursed_at }}</strong></span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-3xl p-12 border border-slate-200 text-center space-y-3">
+            <i data-lucide="inbox" class="w-12 h-12 text-slate-400 mx-auto"></i>
+            <h3 class="text-base font-bold text-slate-800">No applications submitted yet</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Check your personalized AI recommendations to find eligible scholarships and submit in 1-click.</p>
+            <a href="{{ url_for('student.recommendations') }}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-md">Browse AI Matches</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

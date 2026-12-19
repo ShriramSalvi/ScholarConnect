@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-10 border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-3xl font-black text-slate-900">Student Guidance & Frequently Asked Questions</h1>
+        <p class="text-sm text-slate-600 mt-2">Comprehensive help for rural, underprivileged, and first-generation learners applying for scholarships.</p>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="help-circle" class="w-5 h-5 text-blue-600"></i>
+            How does the AI matching recommendation work?
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+            Our recommendation algorithm analyzes your academic percentages, family income brackets, category (General/OBC/SC/ST/EWS), current stream, state domicile, and rural status. It assigns a weighted compatibility score from 0% to 100% and highlights schemes where you have the highest probability of approval.
+        </p>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="file-check" class="w-5 h-5 text-blue-600"></i>
+            Which income certificate is required for verification?
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+            Income certificates issued by competent government authorities such as the Tahsildar, Sub-Divisional Magistrate (SDM), or Revenue Officer for the current financial year are valid. Income declarations on plain paper or notarized affidavits are accepted only where specified by private donors.
+        </p>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="credit-card" class="w-5 h-5 text-blue-600"></i>
+            What is Direct Benefit Transfer (DBT) and how do I receive funds?
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+            Once your application is verified and approved by the scholarship review board, the awarded funds are transferred directly to your bank account using Aadhaar-linked Direct Benefit Transfer (DBT). You can track the UTR reference number and print your official Award Letter from your dashboard.
+        </p>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-blue-600"></i>
+            Are there any service charges or application fees?
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+            No. This platform is 100% free for all students. We do not charge any processing fees, registration charges, or commission on scholarship amounts.
+        </p>
+    </div>
+</div>
+{% endblock %}

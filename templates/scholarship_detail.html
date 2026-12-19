@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 bg-blue-500/30 text-blue-300 text-xs font-bold rounded-md border border-blue-400/30">
+                {{ scholarship.provider_type }}
+            </span>
+            <span class="text-xs text-slate-300">Application Deadline: <strong class="text-white">{{ scholarship.deadline }}</strong></span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">{{ scholarship.title }}</h1>
+        <p class="text-sm text-slate-300 max-w-3xl">Offered by <strong class="text-white">{{ scholarship.provider }}</strong></p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Main Details (Left 2 cols) -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- AI Eligibility Match Box (If logged in as student) -->
+            {% if session.get('role') == 'student' and match_info %}
+                <div class="p-6 rounded-2xl border-2 {% if match_info.is_eligible %}bg-emerald-50/70 border-emerald-300{% else %}bg-amber-50/70 border-amber-300{% endif %} shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 {% if match_info.is_eligible %}text-emerald-600{% else %}text-amber-600{% endif %}"></i>
+                            <h3 class="font-extrabold text-slate-900 text-base">Your AI Compatibility Analysis</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-black {% if match_info.badge_color == 'green' %}bg-emerald-200 text-emerald-900{% elif match_info.badge_color == 'blue' %}bg-blue-200 text-blue-900{% else %}bg-amber-200 text-amber-900{% endif %}">
+                            {{ match_info.badge }}
+                        </span>
+                    </div>
+
+                    <!-- Reasons breakdown -->
+                    <div class="space-y-2 text-xs">
+                        {% for reason in match_info.reasons_met %}
+                            <div class="flex items-start gap-2 text-emerald-800">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                                <span>{{ reason }}</span>
+                            </div>
+                        {% endfor %}
+                        {% for missed in match_info.reasons_missed %}
+                            <div class="flex items-start gap-2 text-rose-700 font-medium">
+                                <i data-lucide="x-circle" class="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5"></i>
+                                <span>{{ missed }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- About Scholarship -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                    Scholarship Overview
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed">{{ scholarship.description }}</p>
+                {% if scholarship.full_details %}
+                    <p class="text-sm text-slate-600 leading-relaxed">{{ scholarship.full_details }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Eligibility Criteria -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-blue-600"></i>
+                    Eligibility Criteria
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-700">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>Academic Qualification:</strong> Open to students studying in <strong>{{ scholarship.eligible_education_levels }}</strong>.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>Minimum Marks Cutoff:</strong> Minimum <strong>{{ scholarship.min_percentage }}%</strong> marks required in the previous examination.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>Income Ceiling:</strong> Total annual family income must not exceed <strong>₹{{ "{:,.0f}".format(scholarship.max_annual_income) }}</strong>.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>Category Eligibility:</strong> {{ scholarship.eligible_categories }}</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>Gender:</strong> {{ scholarship.eligible_genders }}</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0"></span>
+                        <span><strong>State Domicile:</strong> {{ scholarship.eligible_states }}</span>
+                    </li>
+                    {% if scholarship.rural_preference %}
+                    <li class="flex items-start gap-2.5 text-emerald-800 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 mt-2 flex-shrink-0"></span>
+                        <span>Special priority given to rural and underprivileged students.</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Documents Required -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="file-text" class="w-5 h-5 text-blue-600"></i>
+                    Required Verification Documents
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {% for doc in scholarship.required_docs.split(',') %}
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2">
+                            <i data-lucide="file-check" class="w-4 h-4 text-blue-600"></i>
+                            <span class="font-medium text-slate-800">{{ doc.strip() }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side CTA Card -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-lg sticky top-24 space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Award Amount</span>
+                    <span class="text-2xl font-black text-blue-700">{{ scholarship.award_amount }}</span>
+                    <span class="text-xs text-slate-500 block mt-0.5">Disbursed via Direct Benefit Transfer (DBT)</span>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4 space-y-2 text-xs text-slate-600">
+                    <div class="flex justify-between py-1">
+                        <span>Application Status</span>
+                        <span class="font-bold text-emerald-600">Open for Applications</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span>Verification Mode</span>
+                        <span class="font-semibold text-slate-800">Online & Centralized</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span>Processing Fee</span>
+                        <span class="font-bold text-emerald-600">100% Free / Zero Charges</span>
+                    </div>
+                </div>
+
+                <!-- Apply Button Action -->
+                {% if already_applied %}
+                    <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
+                        <i data-lucide="check-circle" class="w-8 h-8 text-emerald-600 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-emerald-900 text-sm">Already Applied!</h4>
+                        <p class="text-xs text-emerald-700 mt-1">Application ID: {{ application_info.app_code }}</p>
+                        <a href="{{ url_for('student.my_applications') }}" class="inline-block mt-3 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+                            Track Status &rarr;
+                        </a>
+                    </div>
+                {% elif session.get('role') == 'student' %}
+                    <a href="{{ url_for('student.apply', scholarship_id=scholarship.id) }}" class="block w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-sm rounded-xl text-center shadow-lg shadow-blue-500/25 transition">
+                        Apply Now Online &rarr;
+                    </a>
+                {% elif session.get('role') == 'admin' %}
+                    <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-center text-xs text-purple-800 font-medium">
+                        Admin view mode. Students can apply through this portal.
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="block w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-xl text-center shadow-lg shadow-blue-500/25 transition">
+                        Login to Apply &rarr;
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

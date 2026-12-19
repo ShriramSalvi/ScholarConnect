@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-8 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Manage Scholarship Schemes</h1>
+        <p class="text-xs text-slate-600 mt-1">Publish new scholarship opportunities and configure AI eligibility evaluation rules.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Add Scholarship Form -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md">
+        <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+            Add New Scholarship Scheme
+        </h3>
+
+        <form action="{{ url_for('admin.manage_scholarships') }}" method="POST" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Scholarship Title</label>
+                    <input type="text" name="title" required placeholder="e.g. JSPM Merit Scholarship 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Provider / Organization</label>
+                    <input type="text" name="provider" required placeholder="e.g. Tata Trusts / AICTE / JSPM" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Provider Type</label>
+                    <select name="provider_type" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="Government">Government</option>
+                        <option value="Corporate / CSR">Corporate / CSR</option>
+                        <option value="Institutional">Institutional</option>
+                        <option value="NGO / Trust">NGO / Trust</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Award Amount (Display Text)</label>
+                    <input type="text" name="award_amount" required placeholder="₹50,000 per year" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Award Amount Numeric (₹)</label>
+                    <input type="number" name="award_amount_num" required placeholder="50000" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Application Deadline</label>
+                    <input type="date" name="deadline" value="2026-11-30" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Min Marks Cutoff (%)</label>
+                    <input type="number" step="0.1" name="min_percentage" placeholder="60.0" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Max Family Income Ceiling (₹)</label>
+                    <input type="number" name="max_annual_income" placeholder="250000" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Eligible Categories</label>
+                    <input type="text" name="eligible_categories" value="All" placeholder="All, OBC, SC, ST, EWS" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Gender Requirement</label>
+                    <select name="eligible_genders" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="All">All Genders</option>
+                        <option value="Female">Female Only</option>
+                        <option value="Male">Male Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Description</label>
+                <textarea name="description" rows="2" required placeholder="Brief description of the scholarship benefits..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700">
+                    <input type="checkbox" name="rural_preference" value="1" checked class="w-4 h-4 text-blue-600 rounded">
+                    <span>Apply Special Priority Boost for Rural Students</span>
+                </label>
+
+                <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition">
+                    Publish Scholarship &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Existing Scholarships List -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-slate-900 text-base border-b border-slate-100 pb-3">
+            Active Scholarship Schemes ({{ scholarships|length }})
+        </h3>
+        <div class="divide-y divide-slate-100 text-xs">
+            {% for s in scholarships %}
+                <div class="py-3.5 flex justify-between items-center gap-4">
+                    <div>
+                        <strong class="text-sm font-bold text-slate-900">{{ s.title }}</strong>
+                        <div class="text-slate-500 mt-0.5">{{ s.provider }} • {{ s.provider_type }} • Award: <strong class="text-emerald-600">{{ s.award_amount }}</strong> • Deadline: {{ s.deadline }}</div>
+                    </div>
+                    <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}" class="text-xs font-bold text-blue-600 hover:underline">
+                        View Portal Page &rarr;
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

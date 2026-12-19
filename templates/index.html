@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section with Buddy4Study Look & Feel -->
+<section class="relative bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white overflow-hidden py-16 lg:py-24">
+    <!-- Background abstract patterns -->
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                AI-Driven Matching Algorithm
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white mb-4" data-i18n="hero_title">
+                Find & Apply for Scholarships Tailored to Your Profile
+            </h1>
+            <p class="text-base sm:text-lg text-slate-300 font-normal leading-relaxed" data-i18n="hero_desc">
+                Bridging the opportunity gap for rural and underprivileged students with automatic eligibility evaluation, document verification, and direct disbursement tracking.
+            </p>
+        </div>
+
+        <!-- Faceted Search Bar (Buddy4Study Search Widget) -->
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl p-3 shadow-2xl text-slate-800">
+            <form action="{{ url_for('public.scholarship_list') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <!-- Search Query -->
+                <div class="sm:col-span-5 relative flex items-center pl-3">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                    <input type="text" name="q" placeholder="Search by scholarship name or provider..." class="w-full pl-2 pr-3 py-2.5 text-sm outline-none bg-transparent placeholder-slate-400">
+                </div>
+
+                <!-- Education Level Dropdown -->
+                <div class="sm:col-span-3 border-t sm:border-t-0 sm:border-l border-slate-200 pl-2 flex items-center">
+                    <select name="education_level" class="w-full py-2.5 text-sm bg-transparent outline-none text-slate-600 cursor-pointer">
+                        <option value="">All Study Levels</option>
+                        <option value="Class 11-12">Class 11-12</option>
+                        <option value="Diploma">Diploma / Polytechnic</option>
+                        <option value="Undergraduate">Undergraduate (B.Tech/BE/B.Sc)</option>
+                        <option value="Postgraduate">Postgraduate (M.Tech/MBA)</option>
+                    </select>
+                </div>
+
+                <!-- Category Dropdown -->
+                <div class="sm:col-span-2 border-t sm:border-t-0 sm:border-l border-slate-200 pl-2 flex items-center">
+                    <select name="category" class="w-full py-2.5 text-sm bg-transparent outline-none text-slate-600 cursor-pointer">
+                        <option value="">All Categories</option>
+                        <option value="General">General</option>
+                        <option value="OBC">OBC</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="EWS">EWS</option>
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full h-full min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition shadow-md">
+                        <span>Search</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Quick Filter Tags -->
+        <div class="max-w-4xl mx-auto mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+            <span class="font-semibold text-slate-400">Popular:</span>
+            <a href="{{ url_for('public.scholarship_list', provider_type='Corporate / CSR') }}" class="bg-slate-800/80 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition">Tata Capital Pankh</a>
+            <a href="{{ url_for('public.scholarship_list', gender='Female') }}" class="bg-slate-800/80 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition">AICTE Pragati for Girls</a>
+            <a href="{{ url_for('public.scholarship_list', provider_type='Government') }}" class="bg-slate-800/80 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition">Post-Matric Govt Schemes</a>
+            <a href="{{ url_for('public.scholarship_list', rural='1') }}" class="bg-slate-800/80 hover:bg-slate-700 px-3 py-1 rounded-full border border-slate-700 transition">Rural Youth Grants</a>
+        </div>
+    </div>
+</section>
+
+<!-- Live Impact Statistics Bar -->
+<section class="bg-white border-b border-slate-200 py-6 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div class="p-2">
+                <div class="text-3xl font-extrabold text-blue-600">{{ total_scholarships }}</div>
+                <div class="text-xs font-semibold text-slate-500 mt-1 uppercase tracking-wider">Active Schemes</div>
+            </div>
+            <div class="p-2">
+                <div class="text-3xl font-extrabold text-emerald-600">₹{{ "{:,.0f}".format(total_disbursed) }}</div>
+                <div class="text-xs font-semibold text-slate-500 mt-1 uppercase tracking-wider">Total Funds Disbursed</div>
+            </div>
+            <div class="p-2">
+                <div class="text-3xl font-extrabold text-indigo-600">{{ total_students }}</div>
+                <div class="text-xs font-semibold text-slate-500 mt-1 uppercase tracking-wider">Registered Scholars</div>
+            </div>
+            <div class="p-2">
+                <div class="text-3xl font-extrabold text-amber-500">{{ total_awarded }}</div>
+                <div class="text-xs font-semibold text-slate-500 mt-1 uppercase tracking-wider">Applications Awarded</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- System Flow (Figure 3.1 Interactive Workflow Explainer) -->
+<section class="py-16 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">Fig. 3.1 Architecture</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Scholarship Facilitation Platform Process</h2>
+            <p class="text-sm text-slate-600 mt-2">How our end-to-end AI platform streamlines applications from signup to fund credit in bank accounts.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <!-- Step 1 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center relative card-hover">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    1
+                </div>
+                <h3 class="font-bold text-slate-800 text-sm">Student Signup</h3>
+                <p class="text-xs text-slate-500 mt-1">Students register securely to initiate scholarship access.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center relative card-hover">
+                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    2
+                </div>
+                <h3 class="font-bold text-slate-800 text-sm">Profile & Docs</h3>
+                <p class="text-xs text-slate-500 mt-1">Upload marksheets, income certificate & category proofs.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="bg-white p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/30 shadow-md text-center relative card-hover">
+                <div class="w-12 h-12 bg-emerald-500 text-white rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg shadow-sm">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-emerald-900 text-sm">AI Matching</h3>
+                <p class="text-xs text-emerald-700 mt-1 font-medium">Automatic multi-criteria compatibility score calculation.</p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center relative card-hover">
+                <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    4
+                </div>
+                <h3 class="font-bold text-slate-800 text-sm">Application Submit</h3>
+                <p class="text-xs text-slate-500 mt-1">1-click apply with attached verified profile documents.</p>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center relative card-hover">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    5
+                </div>
+                <h3 class="font-bold text-slate-800 text-sm">Verification</h3>
+                <p class="text-xs text-slate-500 mt-1">Administrators validate certificates & approve applications.</p>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center relative card-hover">
+                <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-xl flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    6
+                </div>
+                <h3 class="font-bold text-slate-800 text-sm">DBT Disbursement</h3>
+                <p class="text-xs text-slate-500 mt-1">Direct fund transfer to student bank account with receipt.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Scholarships Section -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Top Schemes</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Featured Scholarships</h2>
+                <p class="text-sm text-slate-600 mt-1">Open applications for Government, Corporate CSR, and Institutional programs.</p>
+            </div>
+            <a href="{{ url_for('public.scholarship_list') }}" class="mt-4 md:mt-0 inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-800 transition">
+                View All Schemes &rarr;
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for s in featured_scholarships %}
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all card-hover flex flex-col justify-between">
+                    <div>
+                        <!-- Header badges -->
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {% if s.provider_type == 'Government' %}bg-purple-100 text-purple-700{% elif s.provider_type == 'Corporate / CSR' %}bg-blue-100 text-blue-700{% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                                {{ s.provider_type }}
+                            </span>
+                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                Ends {{ s.deadline }}
+                            </span>
+                        </div>
+
+                        <!-- Title & Provider -->
+                        <h3 class="font-bold text-slate-900 text-base leading-snug hover:text-blue-600 transition">
+                            <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}">{{ s.title }}</a>
+                        </h3>
+                        <p class="text-xs text-slate-500 font-medium mt-1">{{ s.provider }}</p>
+
+                        <!-- Award Amount Highlight -->
+                        <div class="my-4 p-3 bg-blue-50/70 rounded-xl border border-blue-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-slate-500 block">Award Value</span>
+                                <span class="text-lg font-black text-blue-700">{{ s.award_amount }}</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+                                {{ s.award_period }}
+                            </span>
+                        </div>
+
+                        <!-- Criteria Pills -->
+                        <div class="space-y-1.5 text-xs text-slate-600 mb-6">
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                                <span>{{ s.eligible_education_levels }}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="wallet" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                                <span>Max Income: ₹{{ "{:,.0f}".format(s.max_annual_income) }}/yr</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="award" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                                <span>Min Marks: {{ s.min_percentage }}% in qualifying exam</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}" class="text-xs font-bold text-slate-600 hover:text-slate-900">
+                            Read Details
+                        </a>
+                        <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                            Apply Scheme &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Interactive Live AI Calculator Widget -->
+<section class="py-16 bg-gradient-to-b from-slate-50 to-blue-50/50 border-t border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xl">
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Interactive Tool
+                </span>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-2">Instant Scholarship Eligibility Calculator</h3>
+                <p class="text-xs text-slate-500 mt-1">Enter your details to instantly test which scholarships you qualify for before applying.</p>
+            </div>
+
+            <form onsubmit="calculateLiveMatch(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Your Marks / Percentage (%)</label>
+                        <input type="number" id="calc_marks" value="82" min="35" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Annual Family Income (₹)</label>
+                        <input type="number" id="calc_income" value="200000" step="10000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Social Category</label>
+                        <select id="calc_category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="General">General</option>
+                            <option value="OBC" selected>OBC</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="EWS">EWS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Current Study Level</label>
+                        <select id="calc_edu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Undergraduate" selected>Undergraduate (B.Tech/BE/B.Sc)</option>
+                            <option value="Diploma">Diploma / Polytechnic</option>
+                            <option value="Class 11-12">Class 11-12</option>
+                            <option value="Postgraduate">Postgraduate</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">State Domicile</label>
+                        <select id="calc_state" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Maharashtra" selected>Maharashtra</option>
+                            <option value="Other">Other State</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Background Area</label>
+                        <select id="calc_rural" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Rural" selected>Rural (Taluka / Village)</option>
+                            <option value="Urban">Urban / Metro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 text-center">
+                    <button type="button" onclick="calculateLiveMatch(event)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 mx-auto">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        Calculate My Matched Scholarships
+                    </button>
+                </div>
+            </form>
+
+            <!-- Results placeholder -->
+            <div id="calc_results" class="mt-6"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-blue-600 border-2 border-blue-400 flex items-center justify-center text-white font-black text-2xl shadow-lg">
+                    {{ current_user.name[0] }}
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black">{{ current_user.name }}</h1>
+                    <p class="text-xs text-slate-300">
+                        PRN: <strong>{{ profile.prn_no if profile and profile.prn_no else 'Not Specified' }}</strong> • {{ profile.college_name if profile and profile.college_name else 'JSPM RSCOE Pune' }}
+                    </p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="px-2 py-0.5 rounded bg-blue-500/30 text-blue-200 text-[10px] font-bold uppercase">{{ profile.category if profile else 'General' }}</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200 text-[10px] font-bold">{{ profile.rural_urban if profile else 'Rural' }} Student</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('student.recommendations') }}" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs rounded-xl shadow-lg transition flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-slate-950"></i>
+                    AI Matched Scholarships
+                </a>
+                <a href="{{ url_for('student.profile') }}" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition">
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Profile Completeness Meter & Quick Action Bar -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-1.5 w-full md:w-2/3">
+            <div class="flex justify-between items-center text-xs font-bold text-slate-700">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
+                    Profile Completion & Verification Status
+                </span>
+                <span class="text-blue-600 font-extrabold">{{ completeness }}%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                <div class="bg-gradient-to-r from-blue-600 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: {{ completeness }}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+                {% if completeness < 100 %}
+                    Please upload remaining documents (Income / Caste / Marksheets) to achieve 100% verified AI matching accuracy.
+                {% else %}
+                    Awesome! Your profile and verification documents are complete.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full md:w-auto">
+            <a href="{{ url_for('student.documents') }}" class="w-full md:w-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 text-center transition flex items-center justify-center gap-1.5">
+                <i data-lucide="file-up" class="w-4 h-4 text-blue-600"></i>
+                Manage Documents ({{ documents|length }})
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase">My Applications</span>
+                    <h3 class="text-2xl font-black text-slate-900 mt-1">{{ applications|length }}</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <a href="{{ url_for('student.my_applications') }}" class="text-xs font-bold text-blue-600 hover:underline mt-3 block">View Application Tracker &rarr;</a>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase">AI Recommended</span>
+                    <h3 class="text-2xl font-black text-emerald-600 mt-1">{{ recommendations|length }}+</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <a href="{{ url_for('student.recommendations') }}" class="text-xs font-bold text-emerald-600 hover:underline mt-3 block">Review Top Matches &rarr;</a>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase">Uploaded Docs</span>
+                    <h3 class="text-2xl font-black text-purple-600 mt-1">{{ documents|length }}</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <a href="{{ url_for('student.documents') }}" class="text-xs font-bold text-purple-600 hover:underline mt-3 block">View Verification Badges &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Active Applications Status Overview -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                <i data-lucide="activity" class="w-5 h-5 text-blue-600"></i>
+                Recent Applications Status
+            </h3>
+            <a href="{{ url_for('student.my_applications') }}" class="text-xs font-bold text-blue-600 hover:underline">Track All</a>
+        </div>
+
+        {% if applications %}
+            <div class="divide-y divide-slate-100">
+                {% for app in applications %}
+                    <div class="py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">{{ app.app_code }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {% if app.status == 'DISBURSED' %}bg-teal-100 text-teal-800{% elif app.status == 'APPROVED' %}bg-emerald-100 text-emerald-800{% elif app.status == 'UNDER_VERIFICATION' %}bg-blue-100 text-blue-800{% elif app.status == 'REJECTED' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                    {{ app.status }}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-sm mt-1">{{ app.title }}</h4>
+                            <p class="text-xs text-slate-500">Applied on: {{ app.applied_at }} • Award: <strong class="text-emerald-600">{{ app.award_amount }}</strong></p>
+                        </div>
+
+                        <div>
+                            {% if app.status == 'DISBURSED' %}
+                                <a href="{{ url_for('student.view_receipt', app_code=app.app_code) }}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center gap-1">
+                                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                                    Award Receipt
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('student.my_applications') }}" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 transition">
+                                    View Pipeline &rarr;
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-xs text-slate-500 py-4">No applications submitted yet. Browse your AI matches below to apply!</p>
+        {% endif %}
+    </div>
+
+    <!-- AI Recommendations Preview -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i>
+                Recommended Scholarships for You
+            </h3>
+            <a href="{{ url_for('student.recommendations') }}" class="text-xs font-bold text-emerald-600 hover:underline">View All &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for rec in recommendations %}
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-emerald-300 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                {{ rec.ai_match.badge }}
+                            </span>
+                            <span class="text-xs font-bold text-emerald-700">{{ rec.award_amount }}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm leading-snug">{{ rec.title }}</h4>
+                        <p class="text-xs text-slate-500 mt-1">{{ rec.provider }}</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200/60 flex justify-between items-center">
+                        <span class="text-[11px] text-slate-500">Ends {{ rec.deadline }}</span>
+                        <a href="{{ url_for('public.scholarship_detail', slug=rec.slug) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800">
+                            Apply Scheme &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-8 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Explore Scholarships</h1>
+        <p class="text-sm text-slate-600 mt-1">Discover verified financial grants for schools, diplomas, undergraduate & post-graduate degrees.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Left Filter Sidebar -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm sticky top-24">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+                        Filter Schemes
+                    </h3>
+                    <a href="{{ url_for('public.scholarship_list') }}" class="text-xs text-blue-600 hover:underline">Reset</a>
+                </div>
+
+                <form action="{{ url_for('public.scholarship_list') }}" method="GET" class="space-y-4 text-xs">
+                    {% if query %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+
+                    <!-- Provider Type -->
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1.5">Provider Type</label>
+                        <select name="provider_type" onchange="this.form.submit()" class="w-full p-2 rounded-lg border border-slate-300 bg-white">
+                            <option value="">All Providers</option>
+                            <option value="Government" {% if selected_provider == 'Government' %}selected{% endif %}>Government Schemes</option>
+                            <option value="Corporate / CSR" {% if selected_provider == 'Corporate / CSR' %}selected{% endif %}>Corporate / CSR Grants</option>
+                            <option value="Institutional" {% if selected_provider == 'Institutional' %}selected{% endif %}>Institutional Schemes</option>
+                            <option value="NGO / Trust" {% if selected_provider == 'NGO / Trust' %}selected{% endif %}>NGO / Trusts</option>
+                        </select>
+                    </div>
+
+                    <!-- Gender -->
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1.5">Gender Eligibility</label>
+                        <select name="gender" onchange="this.form.submit()" class="w-full p-2 rounded-lg border border-slate-300 bg-white">
+                            <option value="">All Genders</option>
+                            <option value="Female" {% if selected_gender == 'Female' %}selected{% endif %}>Girls / Female Only</option>
+                            <option value="Male" {% if selected_gender == 'Male' %}selected{% endif %}>Male Only</option>
+                        </select>
+                    </div>
+
+                    <!-- Max Family Income Ceiling -->
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1.5">Family Income (Max Limit)</label>
+                        <select name="max_income" onchange="this.form.submit()" class="w-full p-2 rounded-lg border border-slate-300 bg-white">
+                            <option value="">Any Income Limit</option>
+                            <option value="250000" {% if selected_income == 250000 %}selected{% endif %}>Up to ₹2.5 Lakh/yr</option>
+                            <option value="500000" {% if selected_income == 500000 %}selected{% endif %}>Up to ₹5.0 Lakh/yr</option>
+                            <option value="800000" {% if selected_income == 800000 %}selected{% endif %}>Up to ₹8.0 Lakh/yr</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition shadow-sm">
+                        Apply Filters
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Scholarships Cards List -->
+        <div class="lg:col-span-3 space-y-4">
+            <!-- Search bar & Count header -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-xs text-slate-600 font-medium">
+                    Showing <span class="font-bold text-slate-900">{{ scholarships|length }}</span> available scholarships
+                </div>
+
+                <form action="{{ url_for('public.scholarship_list') }}" method="GET" class="w-full sm:w-auto flex items-center gap-2">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search schemes..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none w-full sm:w-64">
+                    <button type="submit" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition">
+                        Search
+                    </button>
+                </form>
+            </div>
+
+            <!-- Scholarship Cards -->
+            {% if scholarships %}
+                <div class="space-y-4">
+                    {% for s in scholarships %}
+                        <div class="bg-white rounded-2xl border {% if s.ai_match and s.ai_match.score >= 85 %}border-emerald-300 bg-emerald-50/10{% else %}border-slate-200{% endif %} p-6 shadow-sm hover:shadow-md transition card-hover">
+                            <div class="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                                <div class="space-y-2 flex-grow">
+                                    <!-- Top badge bar -->
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold {% if s.provider_type == 'Government' %}bg-purple-100 text-purple-700{% elif s.provider_type == 'Corporate / CSR' %}bg-blue-100 text-blue-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                                            {{ s.provider_type }}
+                                        </span>
+                                        
+                                        <!-- AI Compatibility Match Badge -->
+                                        {% if s.ai_match %}
+                                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold flex items-center gap-1 {% if s.ai_match.badge_color == 'green' %}bg-emerald-100 text-emerald-800{% elif s.ai_match.badge_color == 'blue' %}bg-blue-100 text-blue-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                                {{ s.ai_match.badge }}
+                                            </span>
+                                        {% endif %}
+
+                                        <span class="text-xs text-slate-400 font-medium">Deadline: {{ s.deadline }}</span>
+                                    </div>
+
+                                    <!-- Title -->
+                                    <h2 class="text-lg font-bold text-slate-900 hover:text-blue-600 transition">
+                                        <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}">{{ s.title }}</a>
+                                    </h2>
+                                    <p class="text-xs font-semibold text-slate-500">{{ s.provider }}</p>
+                                    <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">{{ s.description }}</p>
+
+                                    <!-- Meta pills -->
+                                    <div class="flex flex-wrap gap-4 pt-2 text-xs text-slate-600">
+                                        <div class="flex items-center gap-1 font-semibold text-blue-700">
+                                            <i data-lucide="wallet" class="w-3.5 h-3.5 text-blue-600"></i>
+                                            {{ s.award_amount }}
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-slate-400"></i>
+                                            {{ s.eligible_education_levels }}
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i data-lucide="award" class="w-3.5 h-3.5 text-slate-400"></i>
+                                            Min: {{ s.min_percentage }}%
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 flex-shrink-0">
+                                    <div class="text-right hidden md:block">
+                                        <span class="text-[11px] text-slate-400 font-medium block">Award Support</span>
+                                        <span class="text-base font-black text-emerald-600">{{ s.award_amount.split()[0] }}</span>
+                                    </div>
+                                    <a href="{{ url_for('public.scholarship_detail', slug=s.slug) }}" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition text-center">
+                                        View & Apply &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                    <i data-lucide="search-x" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                    <h3 class="text-base font-bold text-slate-800">No scholarships found</h3>
+                    <p class="text-xs text-slate-500 mt-1">Try relaxing your filter parameters or search query.</p>
+                    <a href="{{ url_for('public.scholarship_list') }}" class="inline-block mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl">View All Scholarships</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

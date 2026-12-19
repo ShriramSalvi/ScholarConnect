@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disbursement Receipt - {{ app_data.app_code }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bg-slate-100 py-10">
+
+    <div class="max-w-3xl mx-auto mb-4 no-print flex justify-between items-center px-4">
+        <a href="{{ url_for('student.my_applications') }}" class="text-xs font-bold text-blue-600 hover:underline">&larr; Back to Applications</a>
+        <button onclick="window.print()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5">
+            Print Official Receipt / Save PDF
+        </button>
+    </div>
+
+    <!-- Official Certificate / Receipt matching Appendix A format -->
+    <div id="printable-receipt" class="max-w-3xl mx-auto bg-white p-10 rounded-2xl border-4 border-double border-slate-800 shadow-2xl space-y-6">
+        
+        <!-- Header with Emblem styling -->
+        <div class="text-center border-b-2 border-slate-800 pb-4">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-slate-700">Government of India / JSPM Trust</div>
+            <h1 class="text-xl font-black text-slate-900 uppercase mt-1 tracking-wider">AI Scholarship Management & Disbursement Portal</h1>
+            <p class="text-[11px] font-semibold text-slate-600">Department of Electronics & Telecommunication Engineering • JSPM RSCOE Pune</p>
+            <div class="inline-block bg-slate-900 text-white text-[10px] font-bold px-3 py-0.5 rounded uppercase tracking-widest mt-2">
+                Official Financial Assistance Grant Receipt
+            </div>
+        </div>
+
+        <!-- Receipt Metas -->
+        <div class="flex justify-between items-start text-xs border-b border-slate-200 pb-4">
+            <div>
+                <span class="text-slate-500 block">TO:</span>
+                <strong class="text-sm font-bold text-slate-900">{{ app_data.student_name }}</strong>
+                <p class="text-[11px] text-slate-600 mt-0.5">PRN: <strong>{{ app_data.prn_no }}</strong></p>
+                <p class="text-[11px] text-slate-600">{{ app_data.college_name }}</p>
+                <p class="text-[11px] text-slate-600">Email: {{ app_data.student_email }} | Mob: {{ app_data.student_phone }}</p>
+            </div>
+            <div class="text-right">
+                <p><strong>RECEIPT NO:</strong> {{ app_data.app_code }}</p>
+                <p><strong>TRANSACTION REF / CIN:</strong> {{ app_data.utr_no or 'CIN-0000316002' }}</p>
+                <p><strong>DATE OF DISBURSEMENT:</strong> {{ app_data.disbursed_at or '2026-08-01' }}</p>
+                <p><strong>PAYMENT MODE:</strong> Direct Benefit Transfer (DBT)</p>
+            </div>
+        </div>
+
+        <!-- Disbursement Table -->
+        <div class="space-y-2">
+            <table class="w-full text-xs border border-slate-800">
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-800 font-bold uppercase text-slate-800">
+                        <th class="p-2.5 border-r border-slate-800 text-center w-12">S.No</th>
+                        <th class="p-2.5 border-r border-slate-800 text-left">Scholarship Scheme Description</th>
+                        <th class="p-2.5 border-r border-slate-800 text-left">Donor / Sanctioning Body</th>
+                        <th class="p-2.5 text-right w-36">Amount (Rupees)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-b border-slate-300">
+                        <td class="p-3 border-r border-slate-800 text-center">1</td>
+                        <td class="p-3 border-r border-slate-800">
+                            <strong>{{ app_data.scholarship_title }}</strong>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Category: {{ app_data.category }} • State: {{ app_data.state }}</div>
+                        </td>
+                        <td class="p-3 border-r border-slate-800">{{ app_data.provider }}</td>
+                        <td class="p-3 text-right font-bold text-slate-900">₹{{ "{:,.2f}".format(app_data.disbursed_amount or 50000.0) }}</td>
+                    </tr>
+                    <tr class="bg-slate-50 font-black">
+                        <td colspan="3" class="p-3 border-r border-slate-800 text-right uppercase">Total Amount Disbursed via DBT:</td>
+                        <td class="p-3 text-right text-emerald-800 text-sm">₹{{ "{:,.2f}".format(app_data.disbursed_amount or 50000.0) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- DBT Bank Details Transferred to -->
+        <div class="p-3.5 bg-slate-50 border border-slate-300 rounded-xl text-xs space-y-1">
+            <span class="font-bold text-slate-800 block">Direct Benefit Transfer (DBT) Bank Credited:</span>
+            <div class="grid grid-cols-3 gap-2 text-slate-600">
+                <div>Bank: <strong>{{ app_data.bank_name or 'State Bank of India' }}</strong></div>
+                <div>Account: <strong>{{ app_data.bank_account_no or '309810293847' }}</strong></div>
+                <div>IFSC: <strong>{{ app_data.bank_ifsc or 'SBIN0001234' }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Footer Signatures -->
+        <div class="pt-12 flex justify-between items-end text-xs">
+            <div class="text-center">
+                <div class="w-32 border-b border-slate-400 mb-1"></div>
+                <span class="text-slate-600">Student Signatory</span>
+            </div>
+            <div class="text-center">
+                <div class="text-[10px] text-emerald-700 font-bold mb-1">DIGITALLY VERIFIED & APPROVED</div>
+                <div class="w-40 border-b-2 border-slate-800 mb-1"></div>
+                <strong class="text-slate-900 block">Administrative Officer</strong>
+                <span class="text-[10px] text-slate-500">Central Scholarship Council / JSPM</span>
+            </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-400 pt-4 border-t border-slate-200">
+            *This is a computer-generated official receipt validated by AI Document Verification Engine.
+        </div>
+    </div>
+</body>
+</html>

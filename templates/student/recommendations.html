@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-2xl shadow-lg">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-black">AI Recommended Scholarships</h1>
+                <p class="text-xs text-slate-300 mt-0.5">Automated compatibility matching based on your academic percentages, family income, and rural category.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Student Criteria Summary Strip -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div class="flex flex-wrap items-center gap-4 text-slate-700">
+            <span class="font-bold text-slate-900">Your Evaluated Profile:</span>
+            <span>Marks: <strong class="text-blue-700">{{ profile.marks_current if profile else '82.5' }}%</strong></span>
+            <span>•</span>
+            <span>Annual Income: <strong class="text-blue-700">₹{{ "{:,.0f}".format(profile.annual_income if profile else 180000) }}</strong></span>
+            <span>•</span>
+            <span>Category: <strong class="text-blue-700">{{ profile.category if profile else 'OBC' }}</strong></span>
+            <span>•</span>
+            <span>Background: <strong class="text-emerald-700">{{ profile.rural_urban if profile else 'Rural' }}</strong></span>
+        </div>
+        <a href="{{ url_for('student.profile') }}" class="text-xs font-bold text-blue-600 hover:underline">Update Criteria &rarr;</a>
+    </div>
+
+    <!-- Recommendations Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for rec in recommendations %}
+            <div class="bg-white rounded-3xl p-6 border-2 {% if rec.ai_match.score >= 90 %}border-emerald-400 bg-emerald-50/10 glow-green{% elif rec.ai_match.score >= 75 %}border-blue-300 bg-blue-50/10 glow-blue{% else %}border-slate-200{% endif %} shadow-sm flex flex-col justify-between card-hover">
+                <div class="space-y-4">
+                    <!-- Top Match Badge Bar -->
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5 {% if rec.ai_match.badge_color == 'green' %}bg-emerald-100 text-emerald-900{% elif rec.ai_match.badge_color == 'blue' %}bg-blue-100 text-blue-900{% else %}bg-rose-100 text-rose-900{% endif %}">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            {{ rec.ai_match.badge }}
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium">Ends {{ rec.deadline }}</span>
+                    </div>
+
+                    <!-- Title & Provider -->
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900 leading-snug">{{ rec.title }}</h3>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">{{ rec.provider }} • <span class="text-blue-600">{{ rec.provider_type }}</span></p>
+                    </div>
+
+                    <!-- Award amount -->
+                    <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] text-slate-500 uppercase font-bold block">Grant Value</span>
+                            <span class="text-lg font-black text-emerald-600">{{ rec.award_amount }}</span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                            {{ rec.award_period }}
+                        </span>
+                    </div>
+
+                    <!-- Why you matched checklist -->
+                    <div class="space-y-1.5 text-xs bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+                        <span class="font-bold text-slate-700 block mb-1">AI Matching Factors:</span>
+                        {% for reason in rec.ai_match.reasons_met[:3] %}
+                            <div class="flex items-start gap-2 text-emerald-800">
+                                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                                <span>{{ reason }}</span>
+                            </div>
+                        {% endfor %}
+                        {% for missed in rec.ai_match.reasons_missed[:2] %}
+                            <div class="flex items-start gap-2 text-rose-700">
+                                <i data-lucide="x" class="w-3.5 h-3.5 text-rose-600 flex-shrink-0 mt-0.5"></i>
+                                <span>{{ missed }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-5 border-t border-slate-100 flex items-center justify-between gap-3 mt-4">
+                    <a href="{{ url_for('public.scholarship_detail', slug=rec.slug) }}" class="text-xs font-bold text-slate-600 hover:text-slate-900">
+                        Criteria Details
+                    </a>
+
+                    {% if rec.id in applied_ids %}
+                        <span class="px-4 py-2 bg-slate-100 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            Applied
+                        </span>
+                    {% else %}
+                        <a href="{{ url_for('student.apply', scholarship_id=rec.id) }}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition">
+                            1-Click Apply &rarr;
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

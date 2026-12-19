@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 bg-purple-500/30 text-purple-200 text-[10px] font-bold rounded uppercase">Admin Portal</span>
+                    <span class="text-xs text-slate-300">Central Verification Authority</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black mt-1">Scholarship Administration Hub</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ url_for('admin.applications') }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition">
+                    Review Queue ({{ submitted_apps + under_review_apps }})
+                </a>
+                <a href="{{ url_for('admin.disbursements') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition">
+                    Disbursement Desk
+                </a>
+                <a href="{{ url_for('admin.manage_scholarships') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl border border-slate-700 transition">
+                    + Add Scholarship
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Admin Metric KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Applications</span>
+            <div class="text-3xl font-black text-slate-900 mt-1">{{ total_apps }}</div>
+            <span class="text-xs text-blue-600 mt-1 block font-semibold">{{ total_students }} Registered Students</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-sm">
+            <span class="text-[11px] font-bold text-amber-700 uppercase">Pending Review</span>
+            <div class="text-3xl font-black text-amber-600 mt-1">{{ submitted_apps + under_review_apps }}</div>
+            <a href="{{ url_for('admin.applications', status='SUBMITTED') }}" class="text-xs text-amber-700 underline mt-1 block font-semibold">Take action now &rarr;</a>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-sm">
+            <span class="text-[11px] font-bold text-emerald-700 uppercase">Approved / Disbursed</span>
+            <div class="text-3xl font-black text-emerald-600 mt-1">{{ approved_apps + disbursed_apps }}</div>
+            <span class="text-xs text-emerald-700 mt-1 block font-semibold">{{ disbursed_apps }} DBT Completed</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-teal-200 bg-teal-50/20 shadow-sm">
+            <span class="text-[11px] font-bold text-teal-700 uppercase">Total DBT Disbursed</span>
+            <div class="text-2xl sm:text-3xl font-black text-teal-700 mt-1">₹{{ "{:,.0f}".format(total_funds_disbursed) }}</div>
+            <a href="{{ url_for('admin.disbursements') }}" class="text-xs text-teal-700 underline mt-1 block font-semibold">View transaction logs &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Category Breakdown & Pipeline Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Category Distribution -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b border-slate-100 pb-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-purple-600"></i>
+                Category Wise Beneficiaries
+            </h3>
+            <div class="space-y-3 text-xs">
+                {% for cat in category_stats %}
+                    <div>
+                        <div class="flex justify-between font-bold text-slate-700 mb-1">
+                            <span>{{ cat.category }}</span>
+                            <span>{{ cat.count }} Apps</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-purple-600 h-2 rounded-full" style="width: {{ (cat.count / (total_apps or 1)) * 100 }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Applications Table (2 Cols) -->
+        <div class="md:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-blue-600"></i>
+                    Recent Submitted Applications
+                </h3>
+                <a href="{{ url_for('admin.applications') }}" class="text-xs font-bold text-blue-600 hover:underline">View All</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 font-bold uppercase border-b border-slate-200">
+                            <th class="py-2.5">App Code</th>
+                            <th class="py-2.5">Applicant</th>
+                            <th class="py-2.5">Scheme</th>
+                            <th class="py-2.5">Marks & Income</th>
+                            <th class="py-2.5">Status</th>
+                            <th class="py-2.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for app in recent_applications %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 font-bold text-slate-800">{{ app.app_code }}</td>
+                                <td class="py-3">
+                                    <strong class="text-slate-900">{{ app.student_name }}</strong>
+                                    <span class="block text-[10px] text-slate-500">{{ app.category }} • {{ app.rural_urban }}</span>
+                                </td>
+                                <td class="py-3 text-slate-600 max-w-[160px] truncate">{{ app.scholarship_title }}</td>
+                                <td class="py-3 text-slate-600">
+                                    <span>{{ app.marks_current }}%</span> • <span>₹{{ "{:,.0f}".format(app.annual_income or 0) }}</span>
+                                </td>
+                                <td class="py-3">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {% if app.status == 'DISBURSED' %}bg-teal-100 text-teal-800{% elif app.status == 'APPROVED' %}bg-emerald-100 text-emerald-800{% elif app.status == 'UNDER_VERIFICATION' %}bg-blue-100 text-blue-800{% elif app.status == 'REJECTED' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                        {{ app.status }}
+                                    </span>
+                                </td>
+                                <td class="py-3 text-right">
+                                    <a href="{{ url_for('admin.application_detail', app_id=app.id) }}" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition">
+                                        Review &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

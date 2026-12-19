@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+        <span class="px-3 py-1 bg-blue-500/30 text-blue-300 text-xs font-bold rounded-md uppercase tracking-wider border border-blue-400/30">
+            Academic Project Innovation
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black">About The Scholarship Platform</h1>
+        <p class="text-sm text-slate-300">Personalized platform to support scholarship applications for rural and underprivileged students</p>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 text-slate-700 text-sm">
+    
+    <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">Project Overview & Objectives</h2>
+        <p class="leading-relaxed">
+            Many rural and underprivileged students face insurmountable hurdles accessing higher education financial assistance due to scattered scholarship portals, complicated eligibility criteria, and tedious manual paperwork.
+        </p>
+        <p class="leading-relaxed">
+            Inspired by industry platforms such as <strong>Buddy4Study</strong> and <strong>Vidyasaarathi</strong>, this project introduces an intelligent AI-Powered Scholarship Management and Recommendation Platform following the 7-stage block diagram architecture (Figure 3.1).
+        </p>
+    </div>
+
+    <!-- Contributors Card -->
+    <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <h2 class="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">Department & Project Team</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="w-12 h-12 bg-blue-100 text-blue-700 font-bold rounded-full flex items-center justify-center mx-auto mb-2">PD</div>
+                <strong class="text-slate-900 text-sm block">Purva Deshmukh</strong>
+                <span class="text-xs text-slate-500 font-mono">PRN: RBT23ET052</span>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-700 font-bold rounded-full flex items-center justify-center mx-auto mb-2">AA</div>
+                <strong class="text-slate-900 text-sm block">Anand Ankade</strong>
+                <span class="text-xs text-slate-500 font-mono">PRN: RBT23ET003</span>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="w-12 h-12 bg-purple-100 text-purple-700 font-bold rounded-full flex items-center justify-center mx-auto mb-2">SS</div>
+                <strong class="text-slate-900 text-sm block">Shriram Salvi</strong>
+                <span class="text-xs text-slate-500 font-mono">PRN: RBT23ET080</span>
+            </div>
+        </div>
+
+        <div class="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs space-y-1 text-blue-950">
+            <p><strong>Department:</strong> Department of Electronics & Telecommunication Engineering</p>
+            <p><strong>Institute:</strong> JSPM's Rajarshi Shahu College of Engineering (An Autonomous Institute), Tathawade, Pune</p>
+            <p><strong>Affiliation:</strong> Savitribai Phule Pune University, Pune (A.Y. 2025-2026)</p>
+            <p><strong>Project Guide:</strong> Dr. Swati Bhisikar | <strong>HOD:</strong> Dr. S.C. Wagaj</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

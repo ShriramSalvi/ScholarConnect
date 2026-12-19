@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-teal-950 via-slate-900 to-emerald-950 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <span class="px-2.5 py-0.5 bg-teal-500/30 text-teal-200 text-[10px] font-bold rounded uppercase">Step 6 of System Flow</span>
+                <h1 class="text-2xl sm:text-3xl font-black mt-1">Scholarship Fund Disbursement Desk</h1>
+                <p class="text-xs text-slate-300 mt-0.5">Manage Direct Benefit Transfer (DBT) transactions, log reference IDs, and generate award letters.</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-slate-400 block">Total Disbursed to Date</span>
+                <span class="text-2xl font-black text-emerald-400">₹{{ "{:,.2f}".format(total_disbursed) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+            <span>Approved Scholars Awaiting / Completed DBT Release ({{ records|length }})</span>
+            <span class="text-xs font-bold text-amber-600">{{ pending_disbursement_count }} Pending Release</span>
+        </h3>
+
+        {% if records %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 font-bold uppercase border-b border-slate-200">
+                            <th class="py-3 px-3">App Code</th>
+                            <th class="py-3 px-3">Beneficiary Student</th>
+                            <th class="py-3 px-3">Scholarship</th>
+                            <th class="py-3 px-3">DBT Bank Details</th>
+                            <th class="py-3 px-3">Amount</th>
+                            <th class="py-3 px-3">Status / UTR</th>
+                            <th class="py-3 px-3 text-right">Disburse Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for r in records %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-3 font-mono font-bold text-slate-900">{{ r.app_code }}</td>
+                                <td class="py-3.5 px-3">
+                                    <strong class="text-slate-900 block">{{ r.student_name }}</strong>
+                                    <span class="text-[11px] text-slate-500">{{ r.student_email }}</span>
+                                </td>
+                                <td class="py-3.5 px-3 text-slate-800 font-medium">{{ r.scholarship_title }}</td>
+                                <td class="py-3.5 px-3 text-slate-600 font-mono text-[11px]">
+                                    <div>{{ r.bank_name or 'SBI' }}</div>
+                                    <div>Acc: {{ r.bank_account_no or '309810293847' }}</div>
+                                    <div>IFSC: {{ r.bank_ifsc or 'SBIN0001234' }}</div>
+                                </td>
+                                <td class="py-3.5 px-3 font-bold text-emerald-700 text-sm">
+                                    ₹{{ "{:,.2f}".format(r.disbursed_amount or r.award_amount_num or 50000.0) }}
+                                </td>
+                                <td class="py-3.5 px-3">
+                                    {% if r.status == 'DISBURSED' %}
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-800 block w-max">
+                                            ✓ DISBURSED
+                                        </span>
+                                        <span class="text-[10px] font-mono text-slate-500 block mt-0.5">{{ r.utr_no }}</span>
+                                    {% else %}
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 block w-max">
+                                            READY FOR RELEASE
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3.5 px-3 text-right">
+                                    {% if r.status == 'APPROVED' %}
+                                        <form action="{{ url_for('admin.disbursements') }}" method="POST" class="inline-flex gap-2">
+                                            <input type="hidden" name="app_id" value="{{ r.id }}">
+                                            <input type="hidden" name="disbursed_amount" value="{{ r.award_amount_num or 50000.0 }}">
+                                            <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition">
+                                                Transfer DBT &rarr;
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <a href="{{ url_for('student.view_receipt', app_code=r.app_code) }}" target="_blank" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg border border-slate-300 transition inline-flex items-center gap-1">
+                                            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                                            Receipt
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-slate-400 py-8 text-xs">No approved applications ready for disbursement.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-8 border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Student Profile & Academic Record</h1>
+        <p class="text-xs text-slate-600 mt-1">Keep your profile updated to receive accurate AI scholarship match recommendations.</p>
+    </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xl">
+        <form action="{{ url_for('student.profile') }}" method="POST" class="space-y-8">
+            
+            <!-- Section 1: Basic & Personal Info -->
+            <div>
+                <h3 class="text-sm font-extrabold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                    1. Personal Information
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                        <input type="text" name="name" value="{{ current_user.name }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">PRN / Enrollment Number</label>
+                        <input type="text" name="prn_no" value="{{ profile.prn_no if profile and profile.prn_no else '' }}" placeholder="e.g. RBT23ET003" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Date of Birth</label>
+                        <input type="date" name="dob" value="{{ profile.dob if profile and profile.dob else '' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Gender</label>
+                        <select name="gender" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if profile and profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">State Domicile</label>
+                        <input type="text" name="state" value="{{ profile.state if profile and profile.state else 'Maharashtra' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">District / Taluka</label>
+                        <input type="text" name="district" value="{{ profile.district if profile and profile.district else '' }}" placeholder="e.g. Pune Rural" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Background Area</label>
+                        <select name="rural_urban" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Rural" {% if profile and profile.rural_urban == 'Rural' %}selected{% endif %}>Rural Area (Village/Taluka)</option>
+                            <option value="Urban" {% if profile and profile.rural_urban == 'Urban' %}selected{% endif %}>Urban Area</option>
+                            <option value="Semi-Urban" {% if profile and profile.rural_urban == 'Semi-Urban' %}selected{% endif %}>Semi-Urban Area</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Academic Details -->
+            <div>
+                <h3 class="text-sm font-extrabold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                    2. Academic Credentials
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">College / Institute Name</label>
+                        <input type="text" name="college_name" value="{{ profile.college_name if profile and profile.college_name else "JSPM's Rajarshi Shahu College of Engineering, Tathawade, Pune" }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Current Study Level</label>
+                        <select name="current_education_level" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="Undergraduate" {% if profile and profile.current_education_level == 'Undergraduate' %}selected{% endif %}>Undergraduate (B.Tech/BE/B.Sc)</option>
+                            <option value="Diploma" {% if profile and profile.current_education_level == 'Diploma' %}selected{% endif %}>Diploma / Polytechnic</option>
+                            <option value="Class 11-12" {% if profile and profile.current_education_level == 'Class 11-12' %}selected{% endif %}>Class 11-12 (HSC)</option>
+                            <option value="Postgraduate" {% if profile and profile.current_education_level == 'Postgraduate' %}selected{% endif %}>Postgraduate (M.Tech/MBA)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Course & Branch</label>
+                        <input type="text" name="course_branch" value="{{ profile.course_branch if profile and profile.course_branch else 'Electronics & Telecommunication Engineering' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Class 10th Marks (%)</label>
+                        <input type="number" step="0.1" name="marks_10th" value="{{ profile.marks_10th if profile else '0' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Class 12th Marks (%)</label>
+                        <input type="number" step="0.1" name="marks_12th" value="{{ profile.marks_12th if profile else '0' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Diploma Marks (%)</label>
+                        <input type="number" step="0.1" name="marks_diploma" value="{{ profile.marks_diploma if profile else '0' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Current Aggregate Marks (%)</label>
+                        <input type="number" step="0.1" name="marks_current" value="{{ profile.marks_current if profile else '0' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Socio-Economic & Income Details -->
+            <div>
+                <h3 class="text-sm font-extrabold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    3. Socio-Economic & Category Details
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Social Category</label>
+                        <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <option value="General" {% if profile and profile.category == 'General' %}selected{% endif %}>General</option>
+                            <option value="OBC" {% if profile and profile.category == 'OBC' %}selected{% endif %}>OBC (Other Backward Class)</option>
+                            <option value="SC" {% if profile and profile.category == 'SC' %}selected{% endif %}>SC (Scheduled Caste)</option>
+                            <option value="ST" {% if profile and profile.category == 'ST' %}selected{% endif %}>ST (Scheduled Tribe)</option>
+                            <option value="EWS" {% if profile and profile.category == 'EWS' %}selected{% endif %}>EWS (Economically Weaker Section)</option>
+                            <option value="Minority" {% if profile and profile.category == 'Minority' %}selected{% endif %}>Religious Minority</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Annual Family Income (₹)</label>
+                        <input type="number" name="annual_income" value="{{ profile.annual_income if profile else '0' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Contact</label>
+                        <input type="tel" name="phone" value="{{ current_user.phone if current_user.phone else '' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-6 mt-4 pt-2">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" name="is_first_gen_learner" value="1" {% if profile and profile.is_first_gen_learner %}checked{% endif %} class="w-4 h-4 text-blue-600 rounded">
+                        <span>First Generation College Learner in Family</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" name="has_disability" value="1" {% if profile and profile.has_disability %}checked{% endif %} class="w-4 h-4 text-blue-600 rounded">
+                        <span>Person with Benchmark Disability (PwD)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Section 4: DBT Bank Account Details -->
+            <div>
+                <h3 class="text-sm font-extrabold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <i data-lucide="landmark" class="w-4 h-4"></i>
+                    4. Direct Benefit Transfer (DBT) Bank Account
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
+                        <input type="text" name="bank_name" value="{{ profile.bank_name if profile and profile.bank_name else '' }}" placeholder="State Bank of India" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Account Holder Name</label>
+                        <input type="text" name="bank_holder_name" value="{{ profile.bank_holder_name if profile and profile.bank_holder_name else current_user.name }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bank Account Number</label>
+                        <input type="text" name="bank_account_no" value="{{ profile.bank_account_no if profile and profile.bank_account_no else '' }}" placeholder="309810293847" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">IFSC Code</label>
+                        <input type="text" name="bank_ifsc" value="{{ profile.bank_ifsc if profile and profile.bank_ifsc else '' }}" placeholder="SBIN0001234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+                <button type="submit" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-blue-500/25 transition">
+                    Save Profile & Recalculate Matches &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

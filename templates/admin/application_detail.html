@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-100 py-8 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+                <a href="{{ url_for('admin.applications') }}" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1 mb-1">
+                    &larr; Back to Applications Queue
+                </a>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Application Review & Verification</h1>
+                <p class="text-xs text-slate-600 mt-0.5">Application Code: <strong class="font-mono text-slate-900">{{ app_data.app_code }}</strong> • Submitted: {{ app_data.applied_at }}</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black {% if app_data.status == 'DISBURSED' %}bg-teal-100 text-teal-800{% elif app_data.status == 'APPROVED' %}bg-emerald-100 text-emerald-800{% elif app_data.status == 'UNDER_VERIFICATION' %}bg-blue-100 text-blue-800{% elif app_data.status == 'REJECTED' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                    Status: {{ app_data.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Cols: Student Info & Document Verification Checklist -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Applicant Socio-Academic Profile -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="user-check" class="w-5 h-5 text-blue-600"></i>
+                    Student Profile Details
+                </h3>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Student Name</span>
+                        <strong class="text-slate-900 text-sm">{{ app_data.student_name }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">PRN Number</span>
+                        <strong class="text-slate-900">{{ app_data.prn_no or 'N/A' }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Gender & DOB</span>
+                        <strong class="text-slate-900">{{ app_data.gender }} • {{ app_data.dob }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">College / Institute</span>
+                        <strong class="text-slate-900">{{ app_data.college_name }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Course / Branch</span>
+                        <strong class="text-slate-900">{{ app_data.course_branch }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Category & Area</span>
+                        <strong class="text-slate-900">{{ app_data.category }} ({{ app_data.rural_urban }})</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Annual Family Income</span>
+                        <strong class="text-emerald-700 text-sm">₹{{ "{:,.0f}".format(app_data.annual_income or 0) }}/yr</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Academic Scores</span>
+                        <strong class="text-blue-700">10th: {{ app_data.marks_10th }}% | 12th: {{ app_data.marks_12th }}% | Curr: {{ app_data.marks_current }}%</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">DBT Bank Account</span>
+                        <strong class="text-slate-900 font-mono">{{ app_data.bank_name }}: {{ app_data.bank_account_no }} ({{ app_data.bank_ifsc }})</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Uploaded Document Verification Desk -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-purple-600"></i>
+                    Uploaded Documents Inspection Desk ({{ documents|length }})
+                </h3>
+
+                {% if documents %}
+                    <div class="space-y-4">
+                        {% for doc in documents %}
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-slate-900 text-xs uppercase">{{ doc.doc_type.replace('_', ' ') }}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if doc.status == 'Verified' %}bg-emerald-100 text-emerald-800{% elif doc.status == 'Rejected' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                            {{ doc.status }}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 font-medium mt-1">{{ doc.original_name }}</p>
+                                    {% if doc.admin_remarks %}
+                                        <p class="text-[11px] text-slate-500 italic mt-0.5">Remarks: {{ doc.admin_remarks }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <a href="{{ url_for('view_upload', filename=doc.file_name) }}" target="_blank" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 transition inline-flex items-center gap-1">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        Preview
+                                    </a>
+
+                                    <form action="{{ url_for('admin.verify_document', doc_id=doc.id) }}" method="POST" class="inline-flex gap-1">
+                                        <input type="hidden" name="app_id" value="{{ app_data.id }}">
+                                        <input type="hidden" name="remarks" value="Document verified by administrator.">
+                                        <button type="submit" name="status" value="Verified" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition" title="Mark as Verified">
+                                            ✓ Verify
+                                        </button>
+                                        <button type="submit" name="status" value="Rejected" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition" title="Mark as Rejected">
+                                            ✗ Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs text-slate-400 py-4">No documents uploaded by student.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Side: AI Decision Support & Action Console -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- AI Recommendation Insights -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-emerald-300 bg-emerald-50/20 shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-emerald-800 uppercase flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        AI Matching Score
+                    </span>
+                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+                        {{ match_info.score }}% Match
+                    </span>
+                </div>
+                <div class="space-y-1.5 text-xs text-slate-700">
+                    {% for reason in match_info.reasons_met[:3] %}
+                        <div class="flex items-start gap-1.5 text-emerald-800">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                            <span>{{ reason }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Reviewer Decision Form -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xl space-y-4 sticky top-24">
+                <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider border-b border-slate-100 pb-2">
+                    Official Decision Console
+                </h3>
+
+                <form action="{{ url_for('admin.application_detail', app_id=app_data.id) }}" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Administrative Remarks / Audit Note</label>
+                        <textarea name="remarks" rows="3" placeholder="Enter remarks for the student (e.g. All criteria met and certificates validated)..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">{{ app_data.reviewer_remarks or '' }}</textarea>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <button type="submit" name="action" value="approve" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Approve for Fund Disbursement
+                        </button>
+
+                        <button type="submit" name="action" value="verify" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            Mark Under Verification
+                        </button>
+
+                        <button type="submit" name="action" value="reject" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            Reject Application
+                        </button>
+                    </div>
+                </form>
+
+                {% if app_data.status == 'APPROVED' %}
+                    <div class="pt-4 border-t border-slate-100">
+                        <a href="{{ url_for('admin.disbursements') }}" class="block w-full py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold text-center rounded-xl transition">
+                            Proceed to Fund Disbursement &rarr;
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
